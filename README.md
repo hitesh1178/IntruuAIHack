@@ -1,5 +1,30 @@
 # Food Delivery Time Prediction
 
+**Applied machine learning · Regression · Streamlit**
+
+[View developer profile](https://github.com/hitesh1178)
+
+> An end-to-end regression project exploring how delivery partner, location and order attributes relate to delivery duration.
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+
+## Project at a glance
+
+| Input | Output |
+| --- | --- |
+| Partner, location and order attributes | Estimated delivery time in minutes |
+
+**Workflow:** Dataset → preprocessing → exploratory analysis → regression training → evaluation → web app.
+
+## Quick start
+
+```bash
+git clone https://github.com/hitesh1178/IntruuAIHack.git
+cd IntruuAIHack
+python -m venv .venv
+```
+Activate the virtual environment before installing dependencies.
+
 ML-based solution for predicting food delivery times using regression models.
 
 ## Problem
@@ -54,3 +79,7 @@ streamlit run app.py
 - XGBoost
 
 Best model selected based on RMSE/MAE metrics.
+
+## Reproducibility and limitations
+
+Model performance depends on the training data and evaluation procedure. Review the dataset and preprocessing before using predictions outside this project. No production accuracy or reliability guarantees are claimed.
