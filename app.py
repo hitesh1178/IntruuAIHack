@@ -5,8 +5,6 @@ import pandas as pd
 import numpy as np
 import joblib
 import plotly.express as px
-import plotly.graph_objects as go
-from datetime import datetime
 
 # Page configuration
 st.set_page_config(
@@ -19,7 +17,11 @@ st.set_page_config(
 # Simple styling
 st.markdown("""
     <style>
+    [data-testid="stMetric"] {border: 1px solid #475569; border-radius: 16px; padding: 16px;}
     .main-header {
+        background: linear-gradient(120deg,#818cf8,#c084fc);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
         font-size: 2.5rem;
         font-weight: bold;
         text-align: center;
@@ -48,7 +50,7 @@ def haversine_distance(lat1, lon1, lat2, lon2):
     dlat = lat2 - lat1
     dlon = lon2 - lon1
     a = np.sin(dlat/2)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2)**2
-    c = 2 * np.arcsin(np.sqrt(a))
+    c = 2 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
     r = 6371  # Radius of earth in kilometers
     return c * r
 
@@ -134,7 +136,9 @@ def main():
     
     # Header
     st.markdown('<p class="main-header">Food Delivery Time Predictor</p>', unsafe_allow_html=True)
-    st.write("Predict delivery times using ML")
+    st.caption("LOGISTICS ANALYTICS  /  MACHINE LEARNING")
+    st.write("Estimate delivery duration from partner, order and location details.")
+    st.info("Estimates are model outputs, not guaranteed delivery times. Distance is straight-line distance.")
     
     # Load model
     model, scaler, encoders, feature_cols = load_model_artifacts()
@@ -162,12 +166,12 @@ def main():
         
         with col2:
             st.subheader("Restaurant Location")
-            rest_lat = st.number_input("Restaurant Latitude", value=12.9716, format="%.4f")
-            rest_lon = st.number_input("Restaurant Longitude", value=77.5946, format="%.4f")
+            rest_lat = st.number_input("Restaurant Latitude", min_value=-90.0, max_value=90.0, value=12.9716, format="%.4f")
+            rest_lon = st.number_input("Restaurant Longitude", min_value=-180.0, max_value=180.0, value=77.5946, format="%.4f")
             
             st.subheader("Delivery Location")
-            del_lat = st.number_input("Delivery Latitude", value=13.0716, format="%.4f")
-            del_lon = st.number_input("Delivery Longitude", value=77.6946, format="%.4f")
+            del_lat = st.number_input("Delivery Latitude", min_value=-90.0, max_value=90.0, value=13.0716, format="%.4f")
+            del_lon = st.number_input("Delivery Longitude", min_value=-180.0, max_value=180.0, value=77.6946, format="%.4f")
         
         st.markdown("---")
         st.subheader("Quick Presets")
@@ -224,19 +228,19 @@ def main():
                 
                 with metric_col2:
                     st.metric(
-                        label="Distance",
+                        label="Straight-line Distance",
                         value=f"{distance:.2f} km"
                     )
                 
                 with metric_col3:
                     avg_speed = (distance / predicted_time) * 60 if predicted_time > 0 else 0
                     st.metric(
-                        label="Avg Speed",
+                        label="Implied Speed",
                         value=f"{avg_speed:.1f} km/h"
                     )
                 
                 st.markdown("---")
-                st.subheader("Route Map")
+                st.subheader("Location Map")
                 
                 # Create map
                 map_data = pd.DataFrame({
